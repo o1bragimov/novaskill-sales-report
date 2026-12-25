@@ -21,6 +21,13 @@ function setup() {
   }
   if (!p.getProperty('HOOK_KEY')) p.setProperty('HOOK_KEY', Utilities.getUuid());
   sheet_();
+  // Защита от чужого токена: проверяем имя бота и уже занятый вебхук.
+  const me = tg_('getMe', {});
+  if (!me.ok) throw new Error('Токен не принят: ' + me.description);
+  console.log('Бот: @' + me.result.username);
+  if (!/^iloyou/i.test(me.result.username)) throw new Error('Имя бота должно начинаться с iloyou.');
+  const hook = tg_('getWebhookInfo', {}).result.url;
+  if (hook && hook.indexOf(url) !== 0) throw new Error('У бота уже есть другой вебхук.');
   const res = tg_('setWebhook', {
     url: url + '?key=' + p.getProperty('HOOK_KEY'),
     allowed_updates: ['message'],
