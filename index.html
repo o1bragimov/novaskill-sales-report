@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NovaSkill: нужен ли свой отдел продаж</title>
+<meta name="description" content="Интерактивный отчёт: поток, скорость ответа, воронка и расчёт штата собственного отдела продаж. Тестовое задание, данные вымышлены.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231d2a55'/%3E%3Cpath d='M7 24v-5h4v5zm7 0v-8h4v8zm7 0V8h4v16z' fill='%23f2a600'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:light;
+  --page:#eef2f8; --surface:#fff; --ink:#18213a; --ink2:#56607a; --line:#d9e0ec;
+  --blue:#257de0; --blue-soft:#cce3fd; --night:#1d2a55; --lamp:#f2a600;
+  --good:#0aac23; --warn:#fbb315; --bad:#dc3c3d;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--page);color:var(--ink);font:400 17px/1.5 "Golos Text",system-ui,"Segoe UI",sans-serif}
+.wrap{max-width:1080px;margin:0 auto;padding:0 24px}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(30px,5vw,54px);line-height:1.08;font-weight:700;letter-spacing:-.02em;max-width:19ch;text-wrap:balance}
+h2{font-size:clamp(24px,3.2vw,34px);line-height:1.15;font-weight:700;letter-spacing:-.01em;max-width:26ch;text-wrap:balance}
+h3{font-size:17px;font-weight:600;line-height:1.3}
+.lead{color:var(--ink2);max-width:62ch;margin-top:12px}
+section{padding:64px 0;border-top:1px solid var(--line)}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--blue);outline-offset:3px;border-radius:6px}
+
+/* hero */
+.hero{background:var(--night);color:#fff;padding:56px 0 60px}
+.hero .lead{color:#c9d3ee;font-size:19px;margin-top:20px}
+.cta{margin-top:28px;background:var(--lamp);color:#18213a;border:0;border-radius:10px;padding:14px 22px;font-weight:600}
+.cta:hover{background:#ffb81f}
+.hero :focus-visible{outline-color:#fff}
+.day{margin-top:48px}
+.day h3{color:#fff;margin-bottom:14px}
+.strip{position:relative;height:92px;display:grid;grid-template-columns:repeat(48,1fr);gap:2px;align-items:end}
+.strip i{display:block;background:#4a5c97;border-radius:3px 3px 0 0;height:14%}
+.strip i.eve{background:var(--lamp);height:100%}
+.hours{position:relative;height:24px;margin-top:6px;font-size:14px;color:#c9d3ee}
+.hours span{position:absolute;transform:translateX(-50%)}
+.hours span:first-child{transform:none}.hours span:last-child{transform:translateX(-100%)}
+.daynote{display:flex;gap:10px 28px;flex-wrap:wrap;margin-top:12px;font-size:15px;color:#dfe6f8}
+.key{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:8px;vertical-align:-1px}
+
+/* segmented control */
+.seg{display:inline-flex;flex-wrap:wrap;background:#dde5f2;border-radius:10px;padding:4px;margin-top:24px;gap:2px}
+.seg button{border:0;background:transparent;border-radius:7px;padding:9px 16px;font-weight:500;color:var(--ink2)}
+.seg button[aria-pressed=true]{background:#fff;color:var(--ink);font-weight:600}
+
+/* stats */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:0 28px;margin-top:28px}
+.stats>div{border-top:3px solid var(--blue);padding-top:12px}
+.stats b{display:block;font-size:36px;line-height:1.1;font-weight:700;letter-spacing:-.02em}
+.stats span{color:var(--ink2);font-size:15px;display:block;margin-top:4px}
+.charts{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-top:36px}
+.plot{background:var(--surface);border-radius:14px;padding:20px 22px}
+.cols{display:flex;height:170px;align-items:flex-end;border-bottom:1px solid #b6c0d3;margin-top:18px}
+.cols>button{flex:1;height:100%;border:0;background:none;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end}
+.cols em{font-style:normal;font-weight:600;font-size:15px;margin-bottom:5px}
+.cols i{display:block;width:24px;background:#84b9f3;border-radius:4px 4px 0 0}
+.cols .on i{background:var(--blue)}
+.cols>button:hover i{background:var(--blue)}
+.xl{display:flex;font-size:14px;color:var(--ink2);margin-top:6px}.xl span{flex:1;text-align:center}
+
+/* speed */
+.two{display:grid;grid-template-columns:1.15fr 1fr;gap:28px 48px;margin-top:32px;align-items:start}
+.sbar{display:flex;gap:2px;height:28px;margin-top:16px}
+.sbar i{display:flex;align-items:center;border-radius:4px;font-style:normal;font-size:14px;font-weight:600;color:#fff;padding-left:8px;min-width:0}
+.legend{list-style:none;margin:14px 0 0;padding:0;font-size:15px;color:var(--ink2);display:grid;gap:6px}
+.big{font-size:clamp(40px,6vw,60px);font-weight:700;line-height:1;letter-spacing:-.03em}
+table{border-collapse:collapse;width:100%;font-size:15px}
+td,th{text-align:left;padding:9px 0;border-bottom:1px solid var(--line);font-weight:400;vertical-align:top}
+td:last-child,th:last-child{text-align:right;font-variant-numeric:tabular-nums;font-weight:600;padding-left:16px}
+.finding{margin-top:28px;padding-left:18px;border-left:4px solid var(--lamp);max-width:70ch}
+
+/* funnel */
+.fun{margin-top:28px;display:grid;gap:18px}
+.fun .row{display:grid;grid-template-columns:250px 1fr;gap:16px;align-items:center}
+.fun .tr{display:flex;align-items:center;gap:10px}
+.fun .tr i{display:block;height:24px;background:var(--blue);border-radius:0 4px 4px 0;transition:width .35s}
+.fun .tr b{font-size:18px}
+.fun small{display:block;color:var(--ink2);font-size:14px}
+
+/* simulator */
+.sim{background:var(--surface);border-radius:18px;padding:28px;margin-top:28px}
+.sim .seg{margin-top:8px}
+.ctl{display:grid;grid-template-columns:1fr 1fr;gap:24px 48px}
+.sl{display:flex;align-items:center;gap:12px;margin-top:10px}
+.sl button{width:44px;height:44px;flex:none;border:1px solid var(--line);background:#fff;border-radius:10px;font-size:22px;line-height:1}
+.sl button:hover{border-color:var(--blue)}
+input[type=range]{width:100%;accent-color:var(--blue);height:32px}
+.out{font-weight:700;font-size:22px}
+.seats{display:flex;flex-wrap:wrap;gap:7px;margin:28px 0 10px;min-height:34px}
+.seats i{width:28px;height:34px;border-radius:14px 14px 5px 5px;background:var(--blue)}
+.seats i.miss{background:none;border:2px dashed var(--bad)}
+.seats i.free{background:var(--blue-soft)}
+.status{display:flex;align-items:center;gap:12px;font-size:22px;font-weight:700;margin-top:18px}
+.status svg{width:30px;height:30px;flex:none}
+.meter{height:12px;border-radius:6px;background:#dde5f2;margin-top:14px;overflow:hidden}
+.meter i{display:block;height:100%;border-radius:6px;transition:width .25s}
+.res{display:grid;grid-template-columns:repeat(3,1fr);gap:20px 28px;margin-top:24px}
+.res b{display:block;font-size:26px;line-height:1.15}
+.res span{font-size:15px;color:var(--ink2)}
+.eve{margin-top:22px;font-size:16px}
+
+/* staff */
+.calc{margin-top:28px;background:var(--surface);border-radius:14px;padding:8px 24px}
+.calc td:first-child{padding-right:12px}
+.calc tr:last-child td{border:0}
+.calc small{display:block;color:var(--ink2);font-size:14px}
+.calc td:last-child{font-size:22px;white-space:nowrap}
+details{margin-top:20px;font-size:15px}
+summary{cursor:pointer;color:var(--ink2);text-decoration:underline;text-underline-offset:3px}
+details table{margin-top:10px;max-width:640px}
+.end{background:var(--night);color:#fff;border:0}
+.end .lead{color:#c9d3ee}
+footer{padding:28px 0;font-size:14px;color:var(--ink2)}
+
+dialog{border:0;border-radius:18px;padding:0;max-width:680px;width:calc(100% - 24px);max-height:calc(100dvh - 24px);color:var(--ink);overflow:auto}
+dialog::backdrop{background:rgba(24,33,58,.6)}
+.dlg{padding:28px 30px 30px}
+.dlg h2{font-size:28px;padding-right:44px}
+.dlg h3{margin-top:22px}
+.dlg p,.dlg li{margin-top:6px}
+.dlg ul,.dlg ol{margin:0;padding-left:20px}
+.x{position:absolute;right:16px;top:16px;width:44px;height:44px;border:0;border-radius:10px;background:var(--page);font-size:22px;line-height:1}
+#tip{position:fixed;z-index:9;pointer-events:none;background:var(--ink);color:#fff;font-size:14px;line-height:1.35;padding:8px 11px;border-radius:8px;max-width:240px;opacity:0}
+
+@media(max-width:760px){
+  body{font-size:16px}
+  .wrap{padding:0 16px}
+  section{padding:44px 0}.hero{padding:36px 0 40px}
+  .stats{grid-template-columns:1fr 1fr;gap:22px 18px}.stats b{font-size:30px}
+  .charts,.two,.ctl{grid-template-columns:1fr}
+  .fun .row{grid-template-columns:1fr;gap:5px}
+  .res{grid-template-columns:1fr 1fr}
+  .sim{padding:20px 16px}.calc{padding:4px 16px}.dlg{padding:22px 18px 24px}
+  .strip{gap:1px}.seg button{padding:9px 12px}
+  .cta{width:100%}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<header class="hero"><div class="wrap">
+  <h1>NovaSkill пора собирать свой отдел продаж</h1>
+  <p class="lead">Нужно 12 менеджеров в штате: 7⁠–⁠8 в смене, и вечером все на линии. Подрядчика не отключаем совсем, а оставляем на дни запусков.</p>
+  <button class="cta" type="button" data-open>Показать рекомендацию</button>
+  <div class="day">
+    <h3>Когда за сутки приходят тёплые контакты</h3>
+    <div class="strip" id="strip" role="img" aria-label="64 процента контактов приходят с 18:30 до 22:30, остальные 36 процентов за другие 20 часов"></div>
+    <div class="hours" aria-hidden="true"><span style="left:0">00:00</span><span style="left:25%">06:00</span><span style="left:50%">12:00</span><span style="left:77.08%">18:30</span><span style="left:100%">24:00</span></div>
+    <div class="daynote">
+      <span><i class="key" style="background:var(--lamp)"></i>64 % приходят с 18:30 до 22:30</span>
+      <span><i class="key" style="background:#6d80bd"></i>36 % за остальные 20 часов, показаны поровну</span>
+    </div>
+  </div>
+</div></header>
+
+<main>
+<section><div class="wrap">
+  <h2>За лето поток почти удвоился</h2>
+  <p class="lead">Выберите месяц: показатели и нужное число менеджеров пересчитаются.</p>
+  <div class="seg" id="period" role="group" aria-label="Период">
+    <button type="button" data-m="0">Июнь</button><button type="button" data-m="1">Июль</button><button type="button" data-m="2">Август</button>
+  </div>
+  <div class="stats" aria-live="polite">
+    <div><b id="kW"></b><span>тёплых контактов в день</span></div>
+    <div><b id="kH"></b><span>горячих заявок в день</span></div>
+    <div><b id="kR"></b><span>контакта на одну горячую заявку</span></div>
+    <div><b id="kN"></b><span id="kNt"></span></div>
+  </div>
+  <div class="charts">
+    <div class="plot"><h3>Тёплые контакты в день</h3><div class="cols" id="cW"></div><div class="xl"><span>Июнь</span><span>Июль</span><span>Август</span></div></div>
+    <div class="plot"><h3>Горячие заявки в день</h3><div class="cols" id="cH"></div><div class="xl"><span>Июнь</span><span>Июль</span><span>Август</span></div></div>
+  </div>
+</div></section>
+
+<section><div class="wrap">
+  <h2>Рабочих часов хватает, а ответа клиент ждёт почти девять</h2>
+  <div class="two">
+    <div>
+      <p class="big">8 ч 40 мин</p>
+      <p class="lead" style="margin-top:8px">медиана до первого касания</p>
+      <h3 style="margin-top:28px">Как быстро отвечают на обращение</h3>
+      <div class="sbar" id="sbar"></div>
+      <ul class="legend">
+        <li><i class="key" style="background:#1757ac"></i>за 15 минут</li>
+        <li><i class="key" style="background:#257de0"></i>от 15 минут до 3 рабочих часов</li>
+        <li><i class="key" style="background:#6aabf1"></i>дольше 3 рабочих часов</li>
+      </ul>
+      <p style="margin-top:18px">На 65 % входящих сообщений сначала отвечает только автоматика.</p>
+    </div>
+    <div>
+      <h3 style="margin-bottom:8px">Команда подрядчика сейчас</h3>
+      <table>
+        <tr><td>Менеджеров в штате</td><td>12</td></tr>
+        <tr><td>В среднем в смене</td><td>9,2</td></tr>
+        <tr><td>Попыток звонка на менеджера в день</td><td>96</td></tr>
+        <tr><td>Сообщений на менеджера в день</td><td>118</td></tr>
+        <tr><td>Телефон, включая гудки</td><td>128 мин</td></tr>
+        <tr><td>Активность на менеджера в день</td><td>6,2 ч</td></tr>
+      </table>
+    </div>
+  </div>
+  <p class="finding">Подрядчик даёт около 57 часов активности в день (9,2 × 6,2), а потоку нужно 48. Похоже, дело не в числе людей, а в том, когда они на линии и кого берут первым. Поэтому новая команда должна отличаться графиком и правилами ответа, а не размером.</p>
+</div></section>
+
+<section><div class="wrap">
+  <h2 id="fT"></h2>
+  <div class="seg" id="funnel" role="group" aria-label="Тип обращений">
+    <button type="button" data-f="warm">Тёплые контакты</button><button type="button" data-f="hot">Горячие заявки</button>
+  </div>
+  <div class="fun" id="fun" aria-live="polite"></div>
+  <p class="finding" id="fN"></p>
+</div></section>
+
+<section id="sim"><div class="wrap">
+  <h2>Проверьте, сколько людей нужно в смене</h2>
+  <p class="lead">Один менеджер даёт около 7 полезных часов за смену. На один контакт уходит около 16 минут: 48 часов на 176 контактов в августе.</p>
+  <div class="sim">
+    <div class="ctl">
+      <div><h3 id="dl">Какой день считаем</h3>
+        <div class="seg" id="load" role="group" aria-labelledby="dl">
+          <button type="button" data-l="176">Обычный, 176</button><button type="button" data-l="420">Запуск, 420</button><button type="button" data-l="690">Пик, 690</button>
+        </div></div>
+      <div><label for="n"><h3 style="display:inline">Менеджеров в смене: </h3><span class="out" id="nO"></span></label>
+        <div class="sl"><button type="button" id="minus" aria-label="Убрать одного">−</button><input type="range" id="n" min="3" max="30" value="8"><button type="button" id="plus" aria-label="Добавить одного">+</button></div></div>
+    </div>
+    <div class="seats" id="seats" role="img"></div>
+    <div aria-live="polite">
+      <div class="status" id="st"></div>
+      <div class="meter"><i id="mt"></i></div>
+      <div class="res">
+        <div><b id="r1"></b><span>контактов на менеджера за день</span></div>
+        <div><b id="r2"></b><span>часов работы на менеджера</span></div>
+        <div><b id="r3"></b><span id="r3t"></span></div>
+      </div>
+      <p class="eve" id="ev"></p>
+    </div>
+  </div>
+</div></section>
+
+<section><div class="wrap">
+  <h2>Как получается штат из 12 человек</h2>
+  <div class="seg" id="sched" role="group" aria-label="График сотрудника">
+    <button type="button" data-s="5">График 5/2</button><button type="button" data-s="6">6 смен в неделю</button>
+  </div>
+  <div class="calc" aria-live="polite"><table id="calc"></table></div>
+  <p class="lead" style="font-size:15px">В условиях есть расхождение: штат просят при графике 5/2, а в допущениях у сотрудника 6 смен в неделю. За основу взят 5/2, второй вариант можно включить выше. Резерв 20 % на отпуска, болезни и пики: моё допущение.</p>
+  <details><summary>Все исходные цифры и формулы</summary>
+    <table>
+      <tr><td>Тёплые контакты в день, июнь / июль / август</td><td>92 / 127 / 176</td></tr>
+      <tr><td>Горячие заявки в день, июнь / июль / август</td><td>9 / 14 / 18</td></tr>
+      <tr><td>Горячих заявок в день на пике</td><td>86</td></tr>
+      <tr><td>День запуска, в среднем и на пике</td><td>420 / 690</td></tr>
+      <tr><td>Воронка из 100 тёплых: диалог, заказ, оплата</td><td>64 / 18 / 7</td></tr>
+      <tr><td>Воронка из 100 горячих: диалог, заказ, оплата</td><td>82 / 61 / 43</td></tr>
+      <tr><td>Часы на другой поток</td><td>контакты × 48 / 176</td></tr>
+      <tr><td>Людей на линии вечером</td><td>часы × 64 % / 4</td></tr>
+      <tr><td>Загрузка: дефицит, баланс, резерв</td><td>&gt; 100 %, 85–100 %, &lt; 85 %</td></tr>
+    </table>
+  </details>
+</div></section>
+
+<section class="end"><div class="wrap">
+  <h2>Решение: переходить поэтапно, начиная с вечера</h2>
+  <p class="lead">Свой отдел закрывает ежедневный поток, подрядчик подключается на запуски, которые обычно длятся два дня. В задании нет цен, поэтому стоимость двух вариантов нужно сравнить до найма.</p>
+  <button class="cta" type="button" data-open>Показать рекомендацию</button>
+</div></section>
+</main>
+<footer><div class="wrap">Тестовое задание. Компания NovaSkill и все данные вымышлены, период: июнь–август 2026 года.</div></footer>
+
+<dialog id="dlg" aria-labelledby="dT"><button class="x" type="button" aria-label="Закрыть" data-close>×</button><div class="dlg">
+  <h2 id="dT">Переходить на свою команду, подрядчика оставить на запуски</h2>
+  <h3>Почему</h3>
+  <ul>
+    <li>Поток вырос с 92 до 176 контактов в день, это уже постоянная нагрузка.</li>
+    <li>Только 6 % получают ответ за 15 минут, хотя часов у подрядчика достаточно. Графиком и очередью проще управлять внутри.</li>
+    <li>64 % контактов приходят за четыре вечерних часа.</li>
+  </ul>
+  <h3>Кого нанять</h3>
+  <p>12 менеджеров на графике 5/2. По часам хватает 7 человек в смене, но вечером на линии нужны 8, и такой штат это позволяет. Полностью закрывать пики своим штатом не стоит: в день запуска нужно 17 человек, на максимуме 27.</p>
+  <h3>Как перейти</h3>
+  <ol>
+    <li>Нанять первых 6 человек и отдать им вечер и все горячие заявки. Подрядчик ведёт остальное.</li>
+    <li>Сравнить обе команды за месяц: доля ответов за 15 минут и оплаты за 14 дней.</li>
+    <li>Если своя команда лучше, довести штат до 12, а подрядчика перевести на оплату за дни запусков.</li>
+  </ol>
+  <h3>Что проверить до найма</h3>
+  <p>Стоимость менеджера с налогами, обучением и руководителем против цены подрядчика, а также готов ли подрядчик работать только в дни запусков.</p>
+</div></dialog>
+<div id="tip" role="tooltip"></div>
+
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const f=(x,d=0)=>x.toLocaleString('ru-RU',{minimumFractionDigits:d,maximumFractionDigits:d});
+const H_PER=48/176, SHIFT=7, MN=['Июнь','Июль','Август'], IN=['в июне','в июле','в августе'];
+const W=[92,127,176], H=[9,14,18];
+const press=(g,b)=>$$(g+' button').forEach(x=>x.setAttribute('aria-pressed',x===b));
+const plural=(n,a,b,c)=>{const t=n%100,o=n%10;return t>10&&t<20?c:o===1?a:o>1&&o<5?b:c};
+
+// подсказки
+const tip=$('#tip');
+function bindTip(el,text){
+  const show=e=>{tip.textContent=text;tip.style.opacity=1;const r=el.getBoundingClientRect();
+    const x=e.clientX||r.left+r.width/2,y=e.clientY||r.top;
+    tip.style.left=Math.max(8,Math.min(innerWidth-tip.offsetWidth-8,x-tip.offsetWidth/2))+'px';
+    tip.style.top=Math.max(8,y-tip.offsetHeight-14)+'px'};
+  el.addEventListener('pointermove',show);el.addEventListener('focus',show);
+  ['pointerleave','blur'].forEach(n=>el.addEventListener(n,()=>tip.style.opacity=0));
+}
+
+// сутки: 48 получасов, вечер с 37-го по 44-й
+$('#strip').innerHTML=Array.from({length:48},(_,i)=>`<i class="${i>=37&&i<45?'eve':''}"></i>`).join('');
+// средняя получасовка вечером 8 %, в остальное время 0,9 %
+$$('#strip i:not(.eve)').forEach(i=>i.style.height=(36/40)/(64/8)*100+'%');
+
+// период
+function setMonth(m){
+  press('#period',$(`#period [data-m="${m}"]`));
+  const h=W[m]*H_PER,n=Math.ceil(h/SHIFT-1e-9);
+  $('#kW').textContent=W[m];$('#kH').textContent=H[m];$('#kR').textContent=f(W[m]/H[m],1);
+  $('#kN').textContent=n;$('#kNt').textContent=`${plural(n,'менеджер','менеджера','менеджеров')} в смене нужно ${IN[m]}, расчёт на ${f(h)} ч работы`;
+  [['#cW',W,'тёплых контактов в день'],['#cH',H,'горячих заявок в день']].forEach(([id,a,t])=>{
+    $(id).innerHTML=a.map((v,i)=>`<button type="button" class="${i===m?'on':''}" aria-label="${MN[i]}: ${v} ${t}"><em>${v}</em><i style="height:${v/Math.max(...a)*82}%"></i></button>`).join('');
+    [...$(id).children].forEach((b,i)=>{b.onclick=()=>setMonth(i);bindTip(b,`${MN[i]}: ${a[i]} ${t}`+(i?`, ${f((a[i]/a[i-1]-1)*100)} % к прошлому месяцу`:''))});
+  });
+  tip.style.opacity=0;
+}
+$$('#period button').forEach(b=>b.onclick=()=>setMonth(+b.dataset.m));
+
+// скорость ответа
+[[6,'#1757ac','за 15 минут'],[28,'#257de0','от 15 минут до 3 рабочих часов'],[66,'#6aabf1','дольше 3 рабочих часов']].forEach(([v,c,t])=>{
+  const i=document.createElement('i');i.style.cssText=`flex:${v} 1 0;background:${c};`+(v>60?'color:#18213a':'')+(v<10?';padding:0;justify-content:center;font-size:12px':'');
+  i.textContent=v+(v<10?'':' %');i.tabIndex=0;i.setAttribute('role','img');i.setAttribute('aria-label',`${v} % ${t}`);bindTip(i,`${v} % обращений: ${t}`);$('#sbar').append(i)});
+
+// воронка
+const FN={
+ warm:{a:[100,64,18,7],l:'Тёплые контакты',t:'Из 100 тёплых контактов оплачивают 7',n:'Больше всего теряется после начала диалога: до заказа доходит 28 % начавших. Ещё 36 контактов из 100 вообще не вступают в диалог, и здесь быстрый ответ вечером может помочь в первую очередь.'},
+ hot:{a:[100,82,61,43],l:'Горячие заявки',t:'Из 100 горячих заявок оплачивают 43',n:'Горячая заявка оплачивается в 6 раз чаще тёплого контакта. Поэтому их нужно брать первыми. Главная потеря здесь: 18 заявок из 100, с которыми диалог так и не начался.'}};
+function setFunnel(k){
+  const d=FN[k];press('#funnel',$(`#funnel [data-f="${k}"]`));$('#fT').textContent=d.t;$('#fN').textContent=d.n;
+  $('#fun').innerHTML=[d.l,'Начали диалог','Оформили заказ или внесли деньги','Полностью оплатили за 14 дней'].map((s,i)=>
+   `<div class="row"><div>${s}${i?`<small>${f(d.a[i]/d.a[i-1]*100)} % от прошлого шага</small>`:''}</div><div class="tr"><i style="width:${d.a[i]*.88}%"></i><b>${d.a[i]}</b></div></div>`).join('');
+  $$('#fun .tr').forEach((r,i)=>bindTip(r,i?`${d.a[i]} из 100, потеряно на шаге: ${d.a[i-1]-d.a[i]}`:'База: 100 обращений'));
+}
+$$('#funnel button').forEach(b=>b.onclick=()=>setFunnel(b.dataset.f));
+
+// симулятор
+let L=176;
+const IC={bad:'<path d="M15 3 28 26H2Z" fill="#dc3c3d"/><path d="M15 11v7M15 21.5v.5" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/>',
+ ok:'<circle cx="15" cy="15" r="13" fill="#0aac23"/><path d="m9 15.5 4 4 8-9" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>',
+ res:'<circle cx="15" cy="15" r="13" fill="#257de0"/><path d="M15 9v12M9 15h12" stroke="#fff" stroke-width="2.8" stroke-linecap="round"/>'};
+function sim(){
+  const n=+$('#n').value,h=L*H_PER,need=Math.ceil(h/SHIFT-1e-9),p=h/(n*SHIFT);
+  const s=p>1?'bad':p>=.85?'ok':'res';
+  $('#nO').textContent=n;
+  $('#seats').innerHTML=Array.from({length:Math.max(n,need)},(_,i)=>`<i class="${i>=n?'miss':i>=need?'free':''}"></i>`).join('');
+  $('#seats').setAttribute('aria-label',`В смене ${n}, по расчёту нужно ${need}`);
+  $('#st').innerHTML=`<svg viewBox="0 0 30 30" aria-hidden="true">${IC[s]}</svg><span>${{bad:`Дефицит: не хватает ${need-n}`,ok:'Баланс: смена справляется',res:'Резерв: есть свободные часы'}[s]}</span>`;
+  $('#mt').style.cssText=`width:${Math.min(100,p*100)}%;background:${{bad:'#dc3c3d',ok:'#0aac23',res:'#257de0'}[s]}`;
+  $('#r1').textContent=f(L/n);$('#r2').textContent=f(h/n,1);$('#r3').textContent=f(p*100)+' %';
+  $('#r3t').textContent=`загрузка смены: нужно ${f(h)} ч, есть ${n*SHIFT} ч`;
+  const e=h*.64/4;
+  $('#ev').textContent=`Чтобы вечером отвечать сразу, с 18:30 до 22:30 на линии нужно ${Math.ceil(e)} ${plural(Math.ceil(e),'человек','человека','человек')}. `+(n>=e?'Этой смены хватит, если вечером работают все.':'Этой смены не хватит, даже если вечером работают все: часть клиентов подождёт.');
+}
+$('#n').oninput=sim;
+$('#minus').onclick=()=>{$('#n').stepDown();sim()};$('#plus').onclick=()=>{$('#n').stepUp();sim()};
+$$('#load button').forEach(b=>b.onclick=()=>{L=+b.dataset.l;press('#load',b);sim()});
+
+// штат
+function sched(s){
+  press('#sched',$(`#sched [data-s="${s}"]`));
+  const base=Math.ceil(49/s),full=Math.ceil(base*1.2-1e-9);
+  $('#calc').innerHTML=[
+   ['Менеджеров в смене','48 часов работы / 7 часов на человека = 6,9',7],
+   ['Смен в неделю','7 человек × 7 дней без выходных',49],
+   ['Базовый штат',`49 смен / ${s} смен на человека = ${f(49/s,1)}`,base],
+   ['Штат с резервом',`${base} × 1,2, в среднем ${f(full*s/7,1)} человека в день, пока никто не в отпуске`,full]
+  ].map(r=>`<tr><td>${r[0]}<small>${r[1]}</small></td><td>${r[2]}</td></tr>`).join('');
+}
+$$('#sched button').forEach(b=>b.onclick=()=>sched(+b.dataset.s));
+
+// рекомендация
+const dlg=$('#dlg');
+$$('[data-open]').forEach(b=>b.onclick=()=>{dlg.showModal();dlg.scrollTop=0});
+$('[data-close]').onclick=()=>dlg.close();
+dlg.onclick=e=>{if(e.target===dlg)dlg.close()};
+
+setMonth(2);setFunnel('warm');press('#load',$('#load button'));sim();sched(5);
+</script>
+</body>
+</html>
